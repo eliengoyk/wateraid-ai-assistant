@@ -5,7 +5,7 @@ Institutional memory for organizational decisions. Paste in meeting transcripts;
 ## Architecture
 
 - `server/` — Express + TypeScript API. SQLite (`better-sqlite3`) for storage. Uses the Anthropic API to (1) extract structured decision data from raw transcript text, (2) find similar past decisions when a new transcript is ingested, (3) answer natural-language queries by reasoning over the stored decisions/outcomes and citing evidence, and (4) cluster decisions/outcomes from a chosen set of transcripts into themes for a multi-meeting summary.
-- `web/` — Vite + React + TypeScript + Tailwind. Single page: ingest a transcript, browse ingested transcripts and their extracted analysis, ask questions and see evidence-backed answers, check off multiple transcripts to generate a cross-meeting summary.
+- `web/` — Vite + React + TypeScript + Tailwind. Single page: ingest a transcript (paste text, or upload/drop a `.txt`/`.md`/`.vtt`/`.srt` file — VTT/SRT cue numbers and timestamps are stripped client-side before extraction), browse ingested transcripts and their extracted analysis, ask questions and see evidence-backed answers, check off multiple transcripts to generate a cross-meeting summary.
 
 ### MVP simplification: no vector store
 
