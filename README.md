@@ -1,0 +1,31 @@
+# Decision Intelligence
+
+Institutional memory for organizational decisions. Paste in meeting transcripts; the system extracts decisions, rationale, alternatives considered, questions raised, solutions attempted, outcomes, and open commitments — then lets you query across all of it ("Why did revenue peak in Q3?", "What actually moves productivity?") and surfaces similar past discussions when a new decision echoes an old one.
+
+## Architecture
+
+- `server/` — Express + TypeScript API. SQLite (`better-sqlite3`) for storage. Uses the Anthropic API to (1) extract structured decision data from raw transcript text, (2) find similar past decisions when a new transcript is ingested, and (3) answer natural-language queries by reasoning over the stored decisions/outcomes and citing evidence.
+- `web/` — Vite + React + TypeScript + Tailwind. Single page: ingest a transcript, browse ingested transcripts and their extracted analysis, ask questions and see evidence-backed answers.
+
+### MVP simplification: no vector store
+
+At demo scale (a handful of transcripts), "semantic search" is done by handing all stored decisions/outcomes directly to Claude and letting it reason over them and pick relevant evidence, rather than standing up an embeddings pipeline + vector DB. This keeps the system simple and is accurate at small scale. If the corpus grows large enough that the full decision set no longer fits in a prompt, swap this for real embeddings + a vector index (e.g. pgvector, sqlite-vec) — the extraction/storage layer doesn't need to change, only how `getAllDecisionsWithContext` results get filtered before being sent to the query prompt.
+
+## Setup
+
+Requires Node 18+.
+
+```bash
+cd server
+npm install
+cp .env.example .env   # add your ANTHROPIC_API_KEY
+npm run dev             # http://localhost:3001
+```
+
+```bash
+cd web
+npm install
+npm run dev              # http://localhost:5173, proxies /api to :3001
+```
+
+Open the web app, click **Load sample data** to seed three synthetic meeting transcripts, then try asking a question or browsing a transcript's extracted decisions.
