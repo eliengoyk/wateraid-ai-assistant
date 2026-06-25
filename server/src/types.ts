@@ -52,6 +52,13 @@ export const SimilarPastMatchSchema = z.object({
 });
 export type SimilarPastMatch = z.infer<typeof SimilarPastMatchSchema>;
 
+export const ThemeSchema = z.object({
+  theme: z.string(),
+  description: z.string(),
+  transcriptIds: z.array(z.number()),
+});
+export type Theme = z.infer<typeof ThemeSchema>;
+
 export const QueryAnswerSchema = z.object({
   answer: z.string(),
   evidence: z.array(

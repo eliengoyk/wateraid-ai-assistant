@@ -3,9 +3,11 @@ import {
   ExtractedTranscriptSchema,
   SimilarPastMatchSchema,
   QueryAnswerSchema,
+  ThemeSchema,
   type ExtractedTranscript,
   type SimilarPastMatch,
   type QueryAnswer,
+  type Theme,
 } from "./types.js";
 import { z } from "zod";
 
@@ -103,4 +105,29 @@ If the evidence does not support an answer, say so plainly in "answer" and retur
 
   const json = await askForJson(prompt);
   return QueryAnswerSchema.parse(json);
+}
+
+export async function summarizeThemes(
+  decisions: { id: number; decision: string; rationale: string; transcript_id: number; transcript_title: string }[],
+  outcomes: { id: number; outcome: string; transcript_id: number; transcript_title: string }[]
+): Promise<Theme[]> {
+  if (decisions.length === 0) return [];
+
+  const prompt = `Across the decisions and outcomes from multiple meetings below, identify the recurring themes — problems or topics that came up in more than one meeting, or a single dominant theme if there's only one meeting worth grouping.
+
+Decisions:
+${decisions
+  .map((d) => `[transcriptId=${d.transcript_id}] "${d.decision}" — ${d.rationale} (from "${d.transcript_title}")`)
+  .join("\n")}
+
+Outcomes:
+${outcomes.map((o) => `[transcriptId=${o.transcript_id}] "${o.outcome}" (from "${o.transcript_title}")`).join("\n")}
+
+Return JSON only, an array of:
+[{ "theme": string, "description": string, "transcriptIds": number[] }]
+
+Each theme's "transcriptIds" should list every transcript that touched on it. Keep themes specific and grounded in the evidence above, not generic.`;
+
+  const json = await askForJson(prompt);
+  return z.array(ThemeSchema).parse(json);
 }

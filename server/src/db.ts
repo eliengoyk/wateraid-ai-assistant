@@ -164,3 +164,67 @@ export function countTranscripts(): number {
   const row = db.prepare("SELECT COUNT(*) AS n FROM transcripts").get() as { n: number };
   return row.n;
 }
+
+export function getTranscriptsByIds(ids: number[]) {
+  if (ids.length === 0) return [];
+  const placeholders = ids.map(() => "?").join(",");
+  return db
+    .prepare(`SELECT id, title, created_at FROM transcripts WHERE id IN (${placeholders})`)
+    .all(...ids) as { id: number; title: string; created_at: string }[];
+}
+
+export function getDecisionsForTranscripts(ids: number[]) {
+  if (ids.length === 0) return [];
+  const placeholders = ids.map(() => "?").join(",");
+  return db
+    .prepare(
+      `SELECT d.id, d.decision, d.rationale, d.quote, t.id AS transcript_id, t.title AS transcript_title
+       FROM decisions d JOIN transcripts t ON t.id = d.transcript_id
+       WHERE d.transcript_id IN (${placeholders})`
+    )
+    .all(...ids) as {
+    id: number;
+    decision: string;
+    rationale: string;
+    quote: string;
+    transcript_id: number;
+    transcript_title: string;
+  }[];
+}
+
+export function getOutcomesForTranscripts(ids: number[]) {
+  if (ids.length === 0) return [];
+  const placeholders = ids.map(() => "?").join(",");
+  return db
+    .prepare(
+      `SELECT o.id, o.outcome, o.quote, t.id AS transcript_id, t.title AS transcript_title
+       FROM outcomes o JOIN transcripts t ON t.id = o.transcript_id
+       WHERE o.transcript_id IN (${placeholders})`
+    )
+    .all(...ids) as {
+    id: number;
+    outcome: string;
+    quote: string;
+    transcript_id: number;
+    transcript_title: string;
+  }[];
+}
+
+export function getCommitmentsForTranscripts(ids: number[]) {
+  if (ids.length === 0) return [];
+  const placeholders = ids.map(() => "?").join(",");
+  return db
+    .prepare(
+      `SELECT c.id, c.commitment, c.owner, c.quote, t.id AS transcript_id, t.title AS transcript_title
+       FROM commitments c JOIN transcripts t ON t.id = c.transcript_id
+       WHERE c.transcript_id IN (${placeholders})`
+    )
+    .all(...ids) as {
+    id: number;
+    commitment: string;
+    owner: string | null;
+    quote: string;
+    transcript_id: number;
+    transcript_title: string;
+  }[];
+}

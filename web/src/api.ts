@@ -65,6 +65,17 @@ export interface QueryAnswer {
   answer: string;
   evidence: QueryEvidence[];
 }
+export interface Theme {
+  theme: string;
+  description: string;
+  transcriptIds: number[];
+}
+export interface SummaryResponse {
+  transcripts: { id: number; title: string; created_at: string }[];
+  decisions: { id: number; decision: string; rationale: string; quote: string; transcript_id: number; transcript_title: string }[];
+  commitments: { id: number; commitment: string; owner: string | null; quote: string; transcript_id: number; transcript_title: string }[];
+  themes: Theme[];
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, {
@@ -83,4 +94,6 @@ export const api = {
   getTranscript: (id: number) => request<TranscriptDetail>(`/transcripts/${id}`),
   query: (question: string) => request<QueryAnswer>("/query", { method: "POST", body: JSON.stringify({ question }) }),
   seed: () => request<{ inserted: { transcriptId: number; title: string }[] }>("/seed", { method: "POST" }),
+  summarize: (transcriptIds: number[]) =>
+    request<SummaryResponse>("/summary", { method: "POST", body: JSON.stringify({ transcriptIds }) }),
 };
