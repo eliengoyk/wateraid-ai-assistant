@@ -79,13 +79,26 @@ export async function answerQuery(
     transcript_id: number;
     transcript_title: string;
   }[],
-  outcomes: { id: number; outcome: string; quote: string; transcript_id: number; transcript_title: string }[]
+  outcomes: { id: number; outcome: string; quote: string; transcript_id: number; transcript_title: string }[],
+  solutions: {
+    id: number;
+    solution: string;
+    result: string;
+    quote: string;
+    transcript_id: number;
+    transcript_title: string;
+  }[] = []
 ): Promise<QueryAnswer> {
-  const prompt = `You answer questions about an organization's past decisions using only the evidence provided below. Cite specific evidence; do not invent facts not present in the evidence.
+  const prompt = `You answer questions about an organization's past decisions and the problems it has already solved, using only the evidence provided below. Cite specific evidence; do not invent facts not present in the evidence. If a question describes an error or issue someone is stuck on, prioritize "Solutions attempted" entries that addressed the same or a similar problem, and lead the answer with what fixed it (or what was tried and didn't work) before adding decision/outcome context.
 
 Decisions on record:
 ${decisions
   .map((d) => `[id=${d.id} transcriptId=${d.transcript_id}] "${d.decision}" — rationale: ${d.rationale} — quote: "${d.quote}" (from "${d.transcript_title}")`)
+  .join("\n")}
+
+Solutions attempted on record:
+${solutions
+  .map((s) => `[id=${s.id} transcriptId=${s.transcript_id}] "${s.solution}" — result: ${s.result} — quote: "${s.quote}" (from "${s.transcript_title}")`)
   .join("\n")}
 
 Outcomes on record:
@@ -98,7 +111,7 @@ Question: ${question}
 Return JSON only in this shape:
 {
   "answer": string,
-  "evidence": [{ "transcriptId": number, "quote": string, "sourceType": "decision" | "outcome", "label": string }]
+  "evidence": [{ "transcriptId": number, "quote": string, "sourceType": "decision" | "outcome" | "solution", "label": string }]
 }
 
 If the evidence does not support an answer, say so plainly in "answer" and return an empty evidence array.`;

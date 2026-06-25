@@ -160,6 +160,15 @@ export function getAllOutcomesWithContext() {
     .all();
 }
 
+export function getAllSolutionsWithContext() {
+  return db
+    .prepare(
+      `SELECT s.id, s.solution, s.result, s.quote, t.id AS transcript_id, t.title AS transcript_title
+       FROM solutions s JOIN transcripts t ON t.id = s.transcript_id`
+    )
+    .all();
+}
+
 export function countTranscripts(): number {
   const row = db.prepare("SELECT COUNT(*) AS n FROM transcripts").get() as { n: number };
   return row.n;

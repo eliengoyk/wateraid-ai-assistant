@@ -25,7 +25,7 @@ export function QueryPanel() {
   return (
     <Card>
       <h2 className="font-semibold text-lg mb-1">Ask about past decisions</h2>
-      <p className="text-sm text-muted mb-4">e.g. "Why did revenue peak in Q3?" or "What actually moves productivity?"</p>
+      <p className="text-sm text-muted mb-4">e.g. "Why did revenue peak in Q3?" or "Has anyone hit this deploy timeout error before, and how did they fix it?"</p>
       <div className="flex gap-2 mb-4">
         <input
           className="flex-1 bg-white border border-line rounded-lg px-3 py-2 text-sm"
