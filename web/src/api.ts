@@ -32,7 +32,8 @@ export interface ExtractedTranscript {
 }
 export interface SimilarPastMatch {
   pastTranscriptId: number;
-  pastDecision: string;
+  sourceType: "decision" | "solution";
+  pastItem: string;
   whyItMatches: string;
 }
 export interface IngestResponse {

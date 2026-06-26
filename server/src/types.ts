@@ -47,7 +47,8 @@ export type ExtractedTranscript = z.infer<typeof ExtractedTranscriptSchema>;
 
 export const SimilarPastMatchSchema = z.object({
   pastTranscriptId: z.number(),
-  pastDecision: z.string(),
+  sourceType: z.enum(["decision", "solution"]),
+  pastItem: z.string(),
   whyItMatches: z.string(),
 });
 export type SimilarPastMatch = z.infer<typeof SimilarPastMatchSchema>;

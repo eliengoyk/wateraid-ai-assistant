@@ -50,18 +50,38 @@ ${rawText}
 
 export async function findSimilarPast(
   newExtracted: ExtractedTranscript,
-  pastDecisions: { transcript_id: number; transcript_title: string; decision: string }[]
+  pastDecisions: { transcript_id: number; transcript_title: string; decision: string }[],
+  pastSolutions: { transcript_id: number; transcript_title: string; solution: string; result: string }[] = []
 ): Promise<SimilarPastMatch[]> {
-  if (pastDecisions.length === 0 || newExtracted.decisions.length === 0) return [];
+  const hasNewSignal =
+    newExtracted.decisions.length > 0 ||
+    newExtracted.questionsRaised.length > 0 ||
+    newExtracted.solutionsAttempted.length > 0;
+  if ((pastDecisions.length === 0 && pastSolutions.length === 0) || !hasNewSignal) return [];
 
-  const prompt = `New decisions from a meeting just held:
-${newExtracted.decisions.map((d, i) => `${i + 1}. ${d.decision}`).join("\n")}
+  const prompt = `New items from a meeting just held:
+
+Decisions:
+${newExtracted.decisions.map((d, i) => `${i + 1}. ${d.decision}`).join("\n") || "(none)"}
+
+Questions/issues raised:
+${newExtracted.questionsRaised.map((q, i) => `${i + 1}. ${q.question}`).join("\n") || "(none)"}
+
+Solutions attempted:
+${newExtracted.solutionsAttempted.map((s, i) => `${i + 1}. ${s.solution} — result: ${s.result}`).join("\n") || "(none)"}
 
 Past decisions on record:
-${pastDecisions.map((d) => `[transcriptId=${d.transcript_id}] ${d.decision} (from "${d.transcript_title}")`).join("\n")}
+${pastDecisions.map((d) => `[transcriptId=${d.transcript_id}] ${d.decision} (from "${d.transcript_title}")`).join("\n") || "(none)"}
 
-Identify past decisions that address a similar situation, problem, or theme as one of the new decisions. Return JSON only, an array of:
-[{ "pastTranscriptId": number, "pastDecision": string, "whyItMatches": string }]
+Past solutions on record (problems already solved before):
+${pastSolutions.map((s) => `[transcriptId=${s.transcript_id}] ${s.solution} — result: ${s.result} (from "${s.transcript_title}")`).join("\n") || "(none)"}
+
+Identify:
+- past decisions that address a similar situation, problem, or theme as one of the new decisions
+- past solutions that already fixed a problem similar to one of the new questions/issues raised or solutions attempted — e.g. an error or blocker someone is currently stuck on that someone already solved before
+
+Return JSON only, an array of:
+[{ "pastTranscriptId": number, "sourceType": "decision" | "solution", "pastItem": string, "whyItMatches": string }]
 
 Only include genuine matches. If there are none, return [].`;
 

@@ -1,7 +1,13 @@
 import { Router } from "express";
 import { z } from "zod";
 import { extractTranscript, findSimilarPast } from "../extract.js";
-import { insertTranscript, listTranscripts, getTranscriptDetail, getAllDecisionsWithContext } from "../db.js";
+import {
+  insertTranscript,
+  listTranscripts,
+  getTranscriptDetail,
+  getAllDecisionsWithContext,
+  getAllSolutionsWithContext,
+} from "../db.js";
 
 export const transcriptsRouter = Router();
 
@@ -21,8 +27,9 @@ transcriptsRouter.post("/", async (req, res) => {
   try {
     const extracted = await extractTranscript(text);
     const pastDecisions = getAllDecisionsWithContext() as any[];
+    const pastSolutions = getAllSolutionsWithContext() as any[];
     const transcriptId = insertTranscript(title, text, extracted);
-    const similarPast = await findSimilarPast(extracted, pastDecisions);
+    const similarPast = await findSimilarPast(extracted, pastDecisions, pastSolutions);
 
     res.json({ transcriptId, title, extracted, similarPast });
   } catch (err: any) {
